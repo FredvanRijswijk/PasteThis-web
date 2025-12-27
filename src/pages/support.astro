@@ -1,0 +1,361 @@
+---
+const year = new Date().getFullYear();
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Support - PasteThis</title>
+		<meta name="description" content="Get help with PasteThis clipboard manager for macOS and iOS." />
+
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+		<style>
+			:root {
+				--bg-primary: #0A0A0A;
+				--bg-secondary: #141414;
+				--bg-tertiary: #1A1A1A;
+				--accent: #FFFFFF;
+				--accent-dim: #E5E5E5;
+				--text-primary: #FAF8F5;
+				--text-secondary: #A8A8A8;
+				--text-muted: #6B6B6B;
+				--border: #2A2A2A;
+			}
+
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				font-family: 'DM Sans', -apple-system, sans-serif;
+				background: var(--bg-primary);
+				color: var(--text-primary);
+				line-height: 1.7;
+			}
+
+			.serif {
+				font-family: 'Instrument Serif', Georgia, serif;
+				font-style: italic;
+			}
+
+			nav {
+				position: fixed;
+				top: 0;
+				left: 0;
+				right: 0;
+				z-index: 100;
+				padding: 1.5rem 3rem;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				background: rgba(10, 10, 10, 0.8);
+				backdrop-filter: blur(20px);
+				border-bottom: 1px solid var(--border);
+			}
+
+			.logo {
+				font-size: 1.5rem;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+				text-decoration: none;
+				color: var(--text-primary);
+			}
+
+			.logo-icon {
+				width: 32px;
+				height: 32px;
+				background: var(--accent);
+				border-radius: 8px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: var(--bg-primary);
+			}
+
+			.nav-links {
+				display: flex;
+				gap: 2.5rem;
+				align-items: center;
+			}
+
+			.nav-links a {
+				color: var(--text-secondary);
+				text-decoration: none;
+				font-size: 0.9rem;
+				font-weight: 500;
+				transition: color 0.2s;
+			}
+
+			.nav-links a:hover {
+				color: var(--text-primary);
+			}
+
+			.content {
+				max-width: 800px;
+				margin: 0 auto;
+				padding: 8rem 2rem 4rem;
+			}
+
+			h1 {
+				font-size: clamp(2.5rem, 4vw, 3.5rem);
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				margin-bottom: 1rem;
+			}
+
+			.intro {
+				color: var(--text-secondary);
+				font-size: 1.1rem;
+				margin-bottom: 3rem;
+			}
+
+			.contact-card {
+				background: var(--bg-secondary);
+				border: 1px solid var(--border);
+				border-radius: 16px;
+				padding: 2rem;
+				margin-bottom: 2rem;
+				transition: border-color 0.3s;
+			}
+
+			.contact-card:hover {
+				border-color: var(--accent);
+			}
+
+			.contact-card h2 {
+				font-size: 1.25rem;
+				font-weight: 600;
+				margin-bottom: 0.75rem;
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+			}
+
+			.contact-card p {
+				color: var(--text-secondary);
+				margin-bottom: 1rem;
+			}
+
+			.contact-card a.btn {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				background: var(--accent);
+				color: var(--bg-primary);
+				padding: 0.75rem 1.5rem;
+				border-radius: 100px;
+				font-weight: 600;
+				font-size: 0.9rem;
+				text-decoration: none;
+				transition: all 0.3s;
+			}
+
+			.contact-card a.btn:hover {
+				background: var(--accent-dim);
+				transform: translateY(-1px);
+			}
+
+			h2.section-title {
+				font-size: 1.75rem;
+				font-weight: 600;
+				margin-top: 4rem;
+				margin-bottom: 2rem;
+				letter-spacing: -0.01em;
+			}
+
+			.faq-item {
+				border-bottom: 1px solid var(--border);
+				padding: 1.5rem 0;
+			}
+
+			.faq-item:first-of-type {
+				border-top: 1px solid var(--border);
+			}
+
+			.faq-question {
+				font-size: 1.1rem;
+				font-weight: 600;
+				margin-bottom: 0.75rem;
+				color: var(--text-primary);
+			}
+
+			.faq-answer {
+				color: var(--text-secondary);
+				line-height: 1.7;
+			}
+
+			.faq-answer code {
+				background: var(--bg-tertiary);
+				padding: 0.2rem 0.5rem;
+				border-radius: 4px;
+				font-family: 'SF Mono', monospace;
+				font-size: 0.9em;
+			}
+
+			footer {
+				padding: 3rem 6rem;
+				border-top: 1px solid var(--border);
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-top: 4rem;
+			}
+
+			.footer-links {
+				display: flex;
+				gap: 2rem;
+			}
+
+			.footer-links a {
+				color: var(--text-muted);
+				text-decoration: none;
+				font-size: 0.9rem;
+				transition: color 0.2s;
+			}
+
+			.footer-links a:hover {
+				color: var(--text-primary);
+			}
+
+			.footer-copy {
+				color: var(--text-muted);
+				font-size: 0.85rem;
+			}
+
+			@media (max-width: 900px) {
+				nav {
+					padding: 1rem 1.5rem;
+				}
+
+				.nav-links {
+					display: none;
+				}
+
+				footer {
+					flex-direction: column;
+					gap: 1.5rem;
+					text-align: center;
+					padding: 2rem 1.5rem;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<nav>
+			<a href="/" class="logo">
+				<div class="logo-icon">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+						<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+					</svg>
+				</div>
+				PasteThis
+			</a>
+			<div class="nav-links">
+				<a href="/#features">Features</a>
+				<a href="/privacy">Privacy</a>
+				<a href="/terms">Terms</a>
+				<a href="/support">Support</a>
+			</div>
+		</nav>
+
+		<main class="content">
+			<h1>Support</h1>
+			<p class="intro">Need help with PasteThis? We're here to help you get the most out of your clipboard manager.</p>
+
+			<div class="contact-card">
+				<h2>
+					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<rect width="20" height="16" x="2" y="4" rx="2"/>
+						<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+					</svg>
+					Email support
+				</h2>
+				<p>Have a question, found a bug, or want to request a feature? Send us an email and we'll get back to you as soon as possible.</p>
+				<a href="mailto:support@pastethis.app" class="btn">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M5 12h14"/>
+						<path d="m12 5 7 7-7 7"/>
+					</svg>
+					support@pastethis.app
+				</a>
+			</div>
+
+			<h2 class="section-title">Frequently asked questions</h2>
+
+			<div class="faq-item">
+				<div class="faq-question">How do I open clipboard history?</div>
+				<div class="faq-answer">Press <code>⌘ + Shift + V</code> to open the clipboard history window. You can also click the PasteThis icon in your menu bar.</div>
+			</div>
+
+			<div class="faq-item">
+				<div class="faq-question">How do I paste from history quickly?</div>
+				<div class="faq-answer">Use <code>⌘ + 1</code> through <code>⌘ + 9</code> to instantly paste your most recent clipboard items without opening the history window.</div>
+			</div>
+
+			<div class="faq-item">
+				<div class="faq-question">How do I pin an item?</div>
+				<div class="faq-answer">Select an item in your clipboard history and press <code>⌘ + P</code> to pin it. Pinned items stay at the top of your history and won't be removed automatically.</div>
+			</div>
+
+			<div class="faq-item">
+				<div class="faq-question">Is my clipboard data secure?</div>
+				<div class="faq-answer">Yes. All your clipboard data is stored locally on your device only. We never access, upload, or share your clipboard content. PasteThis also automatically detects and hides sensitive content like passwords.</div>
+			</div>
+
+			<div class="faq-item">
+				<div class="faq-question">How do I search my clipboard history?</div>
+				<div class="faq-answer">Open the clipboard history with <code>⌘ + Shift + V</code> and start typing to search. You can also filter by content type (text, code, links, images) using the filter buttons.</div>
+			</div>
+
+			<div class="faq-item">
+				<div class="faq-question">How do I use text transforms?</div>
+				<div class="faq-answer">Select an item in your clipboard history and use the transform options to convert case (uppercase, lowercase, sentence case, title case) or strip formatting before pasting.</div>
+			</div>
+
+			<div class="faq-item">
+				<div class="faq-question">Does PasteThis sync between devices?</div>
+				<div class="faq-answer">iCloud sync may be available in a future update. Currently, clipboard history is stored locally on each device.</div>
+			</div>
+
+			<div class="faq-item">
+				<div class="faq-question">How do I clear my clipboard history?</div>
+				<div class="faq-answer">Open Preferences and look for the option to clear history. You can also set automatic cleanup rules to limit how long items are kept.</div>
+			</div>
+
+			<div class="faq-item">
+				<div class="faq-question">Can I exclude certain apps from clipboard history?</div>
+				<div class="faq-answer">Yes, you can configure app exclusions in Preferences. Content copied from excluded apps won't be saved to your history.</div>
+			</div>
+		</main>
+
+		<footer>
+			<a href="/" class="logo">
+				<div class="logo-icon">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+						<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+					</svg>
+				</div>
+				PasteThis
+			</a>
+			<div class="footer-links">
+				<a href="/privacy">Privacy</a>
+				<a href="/terms">Terms</a>
+				<a href="/support">Support</a>
+			</div>
+			<div class="footer-copy">© {year} PasteThis. All rights reserved.</div>
+		</footer>
+	</body>
+</html>

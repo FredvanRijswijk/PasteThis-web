@@ -1,5 +1,5 @@
 ---
-
+const year = new Date().getFullYear();
 ---
 
 <html lang="en">
@@ -8,9 +8,1266 @@
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>PasteThis - The Smarter Clipboard for Mac & iOS</title>
+		<meta name="description" content="Stop losing what you copy. PasteThis keeps unlimited clipboard history with smart detection, instant keyboard shortcuts, and powerful search. Available for macOS and iOS." />
+
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+		<style>
+			:root {
+				--bg-primary: #0A0A0A;
+				--bg-secondary: #141414;
+				--bg-tertiary: #1A1A1A;
+				--accent: #FFFFFF;
+				--accent-dim: #E5E5E5;
+				--accent-glow: rgba(255, 255, 255, 0.15);
+				--text-primary: #FAF8F5;
+				--text-secondary: #A8A8A8;
+				--text-muted: #6B6B6B;
+				--border: #2A2A2A;
+			}
+
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			html {
+				scroll-behavior: smooth;
+			}
+
+			body {
+				font-family: 'DM Sans', -apple-system, sans-serif;
+				background: var(--bg-primary);
+				color: var(--text-primary);
+				line-height: 1.6;
+				overflow-x: hidden;
+			}
+
+			.serif {
+				font-family: 'Instrument Serif', Georgia, serif;
+				font-style: italic;
+			}
+
+			/* Noise texture overlay */
+			body::before {
+				content: '';
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+				opacity: 0.03;
+				pointer-events: none;
+				z-index: 1000;
+			}
+
+			/* Navigation */
+			nav {
+				position: fixed;
+				top: 0;
+				left: 0;
+				right: 0;
+				z-index: 100;
+				padding: 1.5rem 3rem;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				background: rgba(10, 10, 10, 0.8);
+				backdrop-filter: blur(20px);
+				border-bottom: 1px solid var(--border);
+			}
+
+			.logo {
+				font-size: 1.5rem;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+			}
+
+			.logo-icon {
+				width: 32px;
+				height: 32px;
+				background: var(--accent);
+				border-radius: 8px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: var(--bg-primary);
+			}
+
+			.nav-links {
+				display: flex;
+				gap: 2.5rem;
+				align-items: center;
+			}
+
+			.nav-links a {
+				color: var(--text-secondary);
+				text-decoration: none;
+				font-size: 0.9rem;
+				font-weight: 500;
+				transition: color 0.2s;
+			}
+
+			.nav-links a:hover {
+				color: var(--text-primary);
+			}
+
+			.btn-download {
+				background: var(--text-primary);
+				color: var(--bg-primary);
+				padding: 0.75rem 1.5rem;
+				border-radius: 100px;
+				font-weight: 600;
+				font-size: 0.9rem;
+				text-decoration: none;
+				transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			}
+
+			.btn-download:hover {
+				transform: scale(1.05);
+				opacity: 0.9;
+			}
+
+			/* Hero Section */
+			.hero {
+				min-height: 100vh;
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 4rem;
+				padding: 8rem 6rem 4rem;
+				align-items: center;
+				position: relative;
+			}
+
+			
+			.hero-content {
+				z-index: 1;
+			}
+
+			.hero-badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				background: var(--bg-tertiary);
+				border: 1px solid var(--border);
+				padding: 0.5rem 1rem;
+				border-radius: 100px;
+				font-size: 0.85rem;
+				color: var(--text-secondary);
+				margin-bottom: 2rem;
+				animation: fadeInUp 0.8s ease-out;
+			}
+
+			.hero-badge span {
+				color: var(--accent);
+				font-weight: 600;
+			}
+
+			.hero h1 {
+				font-size: clamp(3.5rem, 6vw, 5.5rem);
+				font-weight: 700;
+				letter-spacing: -0.03em;
+				line-height: 1.05;
+				margin-bottom: 1.5rem;
+				animation: fadeInUp 0.8s ease-out 0.1s backwards;
+			}
+
+			.hero h1 .accent {
+				color: var(--accent);
+			}
+
+			.hero-description {
+				font-size: 1.25rem;
+				color: var(--text-secondary);
+				max-width: 500px;
+				margin-bottom: 2.5rem;
+				animation: fadeInUp 0.8s ease-out 0.2s backwards;
+			}
+
+			.hero-cta {
+				display: flex;
+				gap: 1rem;
+				align-items: center;
+				animation: fadeInUp 0.8s ease-out 0.3s backwards;
+			}
+
+			.btn-primary {
+				background: var(--accent);
+				color: var(--bg-primary);
+				padding: 1rem 2rem;
+				border-radius: 100px;
+				font-weight: 600;
+				font-size: 1rem;
+				text-decoration: none;
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			}
+
+			.btn-primary:hover {
+				transform: translateY(-2px);
+				background: var(--accent-dim);
+			}
+
+			.btn-secondary {
+				color: var(--text-primary);
+				padding: 1rem 2rem;
+				border: 1px solid var(--border);
+				border-radius: 100px;
+				font-weight: 500;
+				font-size: 1rem;
+				text-decoration: none;
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				transition: all 0.3s;
+				background: transparent;
+			}
+
+			.btn-secondary:hover {
+				border-color: var(--text-secondary);
+				background: var(--bg-tertiary);
+			}
+
+			.platform-icons {
+				display: flex;
+				gap: 0.5rem;
+				margin-top: 1.5rem;
+				color: var(--text-muted);
+				font-size: 0.85rem;
+				align-items: center;
+				animation: fadeInUp 0.8s ease-out 0.4s backwards;
+			}
+
+			.platform-icons svg {
+				width: 20px;
+				height: 20px;
+			}
+
+			/* Hero Visual */
+			.hero-visual {
+				position: relative;
+				z-index: 1;
+				animation: floatIn 1s ease-out 0.3s backwards;
+			}
+
+			.clipboard-mockup {
+				background: var(--bg-secondary);
+				border: 1px solid var(--border);
+				border-radius: 20px;
+				padding: 1.5rem;
+				box-shadow:
+					0 50px 100px -20px rgba(0, 0, 0, 0.5),
+					0 30px 60px -30px rgba(0, 0, 0, 0.5),
+					inset 0 1px 0 rgba(255, 255, 255, 0.05);
+				transform: perspective(1000px) rotateY(-5deg) rotateX(2deg);
+				transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+			}
+
+			.clipboard-mockup:hover {
+				transform: perspective(1000px) rotateY(0deg) rotateX(0deg);
+			}
+
+			.mockup-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding-bottom: 1rem;
+				border-bottom: 1px solid var(--border);
+				margin-bottom: 1rem;
+			}
+
+			.mockup-title {
+				font-size: 0.9rem;
+				font-weight: 600;
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+			}
+
+			.mockup-search {
+				background: var(--bg-tertiary);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				padding: 0.5rem 1rem;
+				color: var(--text-muted);
+				font-size: 0.8rem;
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+			}
+
+			.clipboard-items {
+				display: flex;
+				flex-direction: column;
+				gap: 0.75rem;
+			}
+
+			.clipboard-item {
+				background: var(--bg-tertiary);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				padding: 1rem;
+				display: flex;
+				gap: 1rem;
+				align-items: flex-start;
+				transition: all 0.3s;
+				cursor: pointer;
+			}
+
+			.clipboard-item:hover {
+				border-color: var(--accent);
+				background: rgba(255, 255, 255, 0.03);
+			}
+
+			.clipboard-item.active {
+				border-color: var(--accent);
+			}
+
+			.item-icon {
+				width: 36px;
+				height: 36px;
+				border-radius: 8px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				flex-shrink: 0;
+			}
+
+			.item-icon.text { background: #3B82F6; }
+			.item-icon.code { background: #10B981; }
+			.item-icon.link { background: #8B5CF6; }
+			.item-icon.image { background: #F59E0B; }
+			.item-icon.pinned { background: var(--accent); color: var(--bg-primary); }
+
+			.item-content {
+				flex: 1;
+				min-width: 0;
+			}
+
+			.item-type {
+				font-size: 0.7rem;
+				color: var(--text-muted);
+				text-transform: uppercase;
+				letter-spacing: 0.05em;
+				margin-bottom: 0.25rem;
+			}
+
+			.item-preview {
+				font-size: 0.85rem;
+				color: var(--text-primary);
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.item-preview.code-text {
+				font-family: 'SF Mono', 'Fira Code', monospace;
+				color: #10B981;
+			}
+
+			.item-shortcut {
+				background: var(--bg-primary);
+				border: 1px solid var(--border);
+				padding: 0.25rem 0.5rem;
+				border-radius: 6px;
+				font-size: 0.75rem;
+				font-weight: 600;
+				color: var(--text-secondary);
+				font-family: 'SF Mono', monospace;
+			}
+
+			/* Features Section */
+			.features {
+				padding: 8rem 6rem;
+				position: relative;
+			}
+
+			.section-label {
+				font-size: 0.8rem;
+				text-transform: uppercase;
+				letter-spacing: 0.15em;
+				color: var(--accent);
+				font-weight: 600;
+				margin-bottom: 1rem;
+			}
+
+			.section-title {
+				font-size: clamp(2.5rem, 4vw, 4rem);
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				margin-bottom: 4rem;
+				max-width: 700px;
+			}
+
+			.features-grid {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 1.5rem;
+			}
+
+			.feature-card {
+				background: var(--bg-secondary);
+				border: 1px solid var(--border);
+				border-radius: 20px;
+				padding: 2rem;
+				transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+				position: relative;
+				overflow: hidden;
+			}
+
+			.feature-card::before {
+				content: '';
+				position: absolute;
+				top: 0;
+				left: 0;
+				right: 0;
+				height: 2px;
+				background: var(--accent);
+				opacity: 0;
+				transition: opacity 0.3s;
+			}
+
+			.feature-card:hover {
+				border-color: var(--accent);
+				transform: translateY(-4px);
+			}
+
+			.feature-card:hover::before {
+				opacity: 1;
+			}
+
+			.feature-icon {
+				width: 48px;
+				height: 48px;
+				background: var(--bg-tertiary);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-bottom: 1.5rem;
+				color: var(--accent);
+			}
+
+			.feature-title {
+				font-size: 1.25rem;
+				font-weight: 600;
+				margin-bottom: 0.75rem;
+				letter-spacing: -0.01em;
+			}
+
+			.feature-description {
+				color: var(--text-secondary);
+				font-size: 0.95rem;
+				line-height: 1.6;
+			}
+
+			/* Highlight feature */
+			.feature-card.highlight {
+				grid-column: span 2;
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 2rem;
+				align-items: center;
+			}
+
+			.feature-card.highlight .feature-visual {
+				background: var(--bg-tertiary);
+				border-radius: 12px;
+				padding: 1.5rem;
+				height: 100%;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+			}
+
+			.keyboard-demo {
+				display: flex;
+				gap: 0.5rem;
+				justify-content: center;
+				flex-wrap: wrap;
+			}
+
+			.key {
+				background: var(--bg-primary);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				padding: 0.75rem 1rem;
+				font-family: 'SF Mono', monospace;
+				font-size: 0.9rem;
+				font-weight: 600;
+				min-width: 48px;
+				text-align: center;
+				box-shadow: 0 4px 0 var(--border);
+				transition: all 0.15s;
+			}
+
+			.key:hover {
+				transform: translateY(2px);
+				box-shadow: 0 2px 0 var(--border);
+			}
+
+			.key.accent {
+				background: var(--accent);
+				color: var(--bg-primary);
+				border-color: var(--accent-dim);
+				box-shadow: 0 4px 0 #CCCCCC;
+			}
+
+			/* Keyboard Section */
+			.keyboard-section {
+				padding: 8rem 6rem;
+				background: var(--bg-secondary);
+				position: relative;
+			}
+
+			
+			.keyboard-content {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 6rem;
+				align-items: center;
+			}
+
+			.shortcut-list {
+				display: flex;
+				flex-direction: column;
+				gap: 1rem;
+			}
+
+			.shortcut-item {
+				display: flex;
+				align-items: center;
+				gap: 1.5rem;
+				padding: 1rem 1.5rem;
+				background: var(--bg-tertiary);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				transition: all 0.3s;
+			}
+
+			.shortcut-item:hover {
+				border-color: var(--accent);
+			}
+
+			.shortcut-keys {
+				display: flex;
+				gap: 0.25rem;
+				flex-shrink: 0;
+			}
+
+			.shortcut-keys .key {
+				padding: 0.5rem 0.75rem;
+				font-size: 0.8rem;
+				min-width: auto;
+			}
+
+			.shortcut-label {
+				color: var(--text-secondary);
+				font-size: 0.95rem;
+			}
+
+			/* Transform Section */
+			.transforms {
+				padding: 8rem 6rem;
+			}
+
+			.transforms-content {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 4rem;
+				align-items: center;
+			}
+
+			.transform-demo {
+				background: var(--bg-secondary);
+				border: 1px solid var(--border);
+				border-radius: 20px;
+				overflow: hidden;
+			}
+
+			.transform-header {
+				padding: 1rem 1.5rem;
+				border-bottom: 1px solid var(--border);
+				display: flex;
+				gap: 0.5rem;
+			}
+
+			.transform-dot {
+				width: 12px;
+				height: 12px;
+				border-radius: 50%;
+			}
+
+			.transform-dot.red { background: #FF5F57; }
+			.transform-dot.yellow { background: #FFBD2E; }
+			.transform-dot.green { background: #28CA41; }
+
+			.transform-body {
+				padding: 2rem;
+			}
+
+			.transform-before, .transform-after {
+				margin-bottom: 1.5rem;
+			}
+
+			.transform-label {
+				font-size: 0.75rem;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				color: var(--text-muted);
+				margin-bottom: 0.5rem;
+			}
+
+			.transform-text {
+				background: var(--bg-tertiary);
+				padding: 1rem;
+				border-radius: 8px;
+				font-size: 0.9rem;
+				border: 1px solid var(--border);
+			}
+
+			.transform-after .transform-text {
+				border-color: var(--accent);
+			}
+
+			.transform-actions {
+				display: flex;
+				gap: 0.5rem;
+				flex-wrap: wrap;
+			}
+
+			.transform-btn {
+				background: var(--bg-tertiary);
+				border: 1px solid var(--border);
+				padding: 0.5rem 1rem;
+				border-radius: 8px;
+				color: var(--text-secondary);
+				font-size: 0.8rem;
+				cursor: pointer;
+				transition: all 0.2s;
+			}
+
+			.transform-btn:hover {
+				border-color: var(--accent);
+				color: var(--text-primary);
+			}
+
+			.transform-btn.active {
+				background: var(--accent);
+				color: var(--bg-primary);
+				border-color: var(--accent);
+			}
+
+			/* CTA Section */
+			.cta {
+				padding: 8rem 6rem;
+				text-align: center;
+				position: relative;
+			}
+
+			
+			.cta-content {
+				position: relative;
+				z-index: 1;
+			}
+
+			.cta h2 {
+				font-size: clamp(3rem, 5vw, 5rem);
+				font-weight: 700;
+				letter-spacing: -0.03em;
+				margin-bottom: 1.5rem;
+			}
+
+			.cta p {
+				font-size: 1.25rem;
+				color: var(--text-secondary);
+				max-width: 500px;
+				margin: 0 auto 2.5rem;
+			}
+
+			.download-buttons {
+				display: flex;
+				gap: 1rem;
+				justify-content: center;
+				flex-wrap: wrap;
+			}
+
+			.download-btn {
+				display: flex;
+				align-items: center;
+				gap: 1rem;
+				background: var(--bg-secondary);
+				border: 1px solid var(--border);
+				padding: 1rem 2rem;
+				border-radius: 16px;
+				text-decoration: none;
+				color: var(--text-primary);
+				transition: all 0.3s;
+			}
+
+			.download-btn:hover {
+				border-color: var(--accent);
+				transform: translateY(-2px);
+			}
+
+			.download-btn svg {
+				width: 32px;
+				height: 32px;
+			}
+
+			.download-info {
+				text-align: left;
+			}
+
+			.download-label {
+				font-size: 0.75rem;
+				color: var(--text-muted);
+			}
+
+			.download-platform {
+				font-size: 1.1rem;
+				font-weight: 600;
+			}
+
+			/* Footer */
+			footer {
+				padding: 3rem 6rem;
+				border-top: 1px solid var(--border);
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.footer-links {
+				display: flex;
+				gap: 2rem;
+			}
+
+			.footer-links a {
+				color: var(--text-muted);
+				text-decoration: none;
+				font-size: 0.9rem;
+				transition: color 0.2s;
+			}
+
+			.footer-links a:hover {
+				color: var(--text-primary);
+			}
+
+			.footer-copy {
+				color: var(--text-muted);
+				font-size: 0.85rem;
+			}
+
+			/* Animations */
+			@keyframes fadeInUp {
+				from {
+					opacity: 0;
+					transform: translateY(30px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			@keyframes floatIn {
+				from {
+					opacity: 0;
+					transform: perspective(1000px) rotateY(-15deg) rotateX(5deg) translateY(50px);
+				}
+				to {
+					opacity: 1;
+					transform: perspective(1000px) rotateY(-5deg) rotateX(2deg) translateY(0);
+				}
+			}
+
+			@keyframes float {
+				0%, 100% { transform: translateY(0); }
+				50% { transform: translateY(-10px); }
+			}
+
+			/* Responsive */
+			@media (max-width: 1200px) {
+				.hero, .features, .keyboard-section, .transforms, .cta {
+					padding-left: 3rem;
+					padding-right: 3rem;
+				}
+
+				.features-grid {
+					grid-template-columns: repeat(2, 1fr);
+				}
+
+				.feature-card.highlight {
+					grid-column: span 2;
+				}
+			}
+
+			@media (max-width: 900px) {
+				nav {
+					padding: 1rem 1.5rem;
+				}
+
+				.nav-links {
+					display: none;
+				}
+
+				.hero {
+					grid-template-columns: 1fr;
+					padding-top: 6rem;
+				}
+
+				.hero-visual {
+					order: -1;
+				}
+
+				.clipboard-mockup {
+					transform: none;
+				}
+
+				.features-grid {
+					grid-template-columns: 1fr;
+				}
+
+				.feature-card.highlight {
+					grid-column: span 1;
+					grid-template-columns: 1fr;
+				}
+
+				.keyboard-content, .transforms-content {
+					grid-template-columns: 1fr;
+				}
+
+				footer {
+					flex-direction: column;
+					gap: 1.5rem;
+					text-align: center;
+				}
+			}
+
+			@media (max-width: 600px) {
+				.hero, .features, .keyboard-section, .transforms, .cta {
+					padding-left: 1.5rem;
+					padding-right: 1.5rem;
+				}
+
+				footer {
+					padding-left: 1.5rem;
+					padding-right: 1.5rem;
+				}
+
+				.hero-cta {
+					flex-direction: column;
+				}
+
+				.btn-primary, .btn-secondary {
+					width: 100%;
+					justify-content: center;
+				}
+			}
+		</style>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<nav>
+			<div class="logo">
+				<div class="logo-icon">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+						<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+					</svg>
+				</div>
+				PasteThis
+			</div>
+			<div class="nav-links">
+				<a href="#features">Features</a>
+				<a href="#shortcuts">Shortcuts</a>
+				<a href="#download">Download</a>
+				<a href="#" class="btn-download">Get the App</a>
+			</div>
+		</nav>
+
+		<section class="hero">
+			<div class="hero-content">
+				<div class="hero-badge">
+					<span>New</span> Version 1.0 now available
+				</div>
+				<h1>Your clipboard,<br><span class="accent">reimagined</span></h1>
+				<p class="hero-description">
+					Stop losing what you copied. PasteThis keeps unlimited history with smart detection, instant shortcuts, and powerful search.
+				</p>
+				<div class="hero-cta">
+					<a href="#download" class="btn-primary">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+							<polyline points="7 10 12 15 17 10"/>
+							<line x1="12" x2="12" y1="15" y2="3"/>
+						</svg>
+						Download Free
+					</a>
+					<a href="#features" class="btn-secondary">
+						See Features
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<line x1="5" x2="19" y1="12" y2="12"/>
+							<polyline points="12 5 19 12 12 19"/>
+						</svg>
+					</a>
+				</div>
+				<div class="platform-icons">
+					<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+					Available for macOS & iOS
+				</div>
+			</div>
+
+			<div class="hero-visual">
+				<div class="clipboard-mockup">
+					<div class="mockup-header">
+						<div class="mockup-title">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+								<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+							</svg>
+							Clipboard History
+						</div>
+						<div class="mockup-search">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="11" cy="11" r="8"/>
+								<path d="m21 21-4.3-4.3"/>
+							</svg>
+							Search...
+						</div>
+					</div>
+					<div class="clipboard-items">
+						<div class="clipboard-item active">
+							<div class="item-icon pinned">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M12 17v5"/>
+									<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+								</svg>
+							</div>
+							<div class="item-content">
+								<div class="item-type">Pinned</div>
+								<div class="item-preview">Thanks for reaching out! I'll get back...</div>
+							</div>
+							<div class="item-shortcut">⌘1</div>
+						</div>
+						<div class="clipboard-item">
+							<div class="item-icon code">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<polyline points="16 18 22 12 16 6"/>
+									<polyline points="8 6 2 12 8 18"/>
+								</svg>
+							</div>
+							<div class="item-content">
+								<div class="item-type">JavaScript</div>
+								<div class="item-preview code-text">const data = await fetch(url);</div>
+							</div>
+							<div class="item-shortcut">⌘2</div>
+						</div>
+						<div class="clipboard-item">
+							<div class="item-icon link">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+									<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+								</svg>
+							</div>
+							<div class="item-content">
+								<div class="item-type">Link</div>
+								<div class="item-preview">https://docs.example.com/api/v2</div>
+							</div>
+							<div class="item-shortcut">⌘3</div>
+						</div>
+						<div class="clipboard-item">
+							<div class="item-icon text">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M17 6.1H3"/>
+									<path d="M21 12.1H3"/>
+									<path d="M15.1 18H3"/>
+								</svg>
+							</div>
+							<div class="item-content">
+								<div class="item-type">Text</div>
+								<div class="item-preview">Meeting notes from today's standup...</div>
+							</div>
+							<div class="item-shortcut">⌘4</div>
+						</div>
+						<div class="clipboard-item">
+							<div class="item-icon image">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+									<circle cx="9" cy="9" r="2"/>
+									<path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+								</svg>
+							</div>
+							<div class="item-content">
+								<div class="item-type">Image</div>
+								<div class="item-preview">Screenshot 2024-01-15.png</div>
+							</div>
+							<div class="item-shortcut">⌘5</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="features" id="features">
+			<div class="section-label">Features</div>
+			<h2 class="section-title">Everything you need to <span class="serif">never lose</span> a copy again</h2>
+
+			<div class="features-grid">
+				<div class="feature-card">
+					<div class="feature-icon">
+						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M12 3v12"/>
+							<path d="m8 11 4 4 4-4"/>
+							<path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/>
+						</svg>
+					</div>
+					<h3 class="feature-title">Unlimited history</h3>
+					<p class="feature-description">Never lose anything you copy. Scroll back through your complete clipboard history to find that paragraph or link you thought was gone.</p>
+				</div>
+
+				<div class="feature-card">
+					<div class="feature-icon">
+						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+						</svg>
+					</div>
+					<h3 class="feature-title">Smart detection</h3>
+					<p class="feature-description">Automatically recognizes text, code, URLs, and images. Better previews, organization, and faster scanning.</p>
+				</div>
+
+				<div class="feature-card">
+					<div class="feature-icon">
+						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+							<path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+						</svg>
+					</div>
+					<h3 class="feature-title">Password protection</h3>
+					<p class="feature-description">Sensitive content stays private. Automatically detects and hides passwords from your visible history.</p>
+				</div>
+
+				<div class="feature-card highlight">
+					<div>
+						<div class="feature-icon">
+							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="m15 11-1 9"/>
+								<path d="m19 11-4-7"/>
+								<path d="M2 11h20"/>
+								<path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/>
+								<path d="m4.5 15.5 6-6"/>
+								<path d="m5 11 4-7"/>
+								<path d="m9 11 1 9"/>
+							</svg>
+						</div>
+						<h3 class="feature-title">Instant paste with ⌘1-9</h3>
+						<p class="feature-description">Paste your most recent items without breaking your flow. Press Command plus a number key to instantly paste from your history into any app.</p>
+					</div>
+					<div class="feature-visual">
+						<div class="keyboard-demo">
+							<div class="key">⌘</div>
+							<div class="key accent">1</div>
+							<div class="key accent">2</div>
+							<div class="key accent">3</div>
+							<div class="key accent">4</div>
+							<div class="key accent">5</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="feature-card">
+					<div class="feature-icon">
+						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="11" cy="11" r="8"/>
+							<path d="m21 21-4.3-4.3"/>
+						</svg>
+					</div>
+					<h3 class="feature-title">Fast search & filters</h3>
+					<p class="feature-description">Type a few letters to find what you need. Filter by content type to narrow down long histories quickly.</p>
+				</div>
+
+				<div class="feature-card">
+					<div class="feature-icon">
+						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M12 17v5"/>
+							<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+						</svg>
+					</div>
+					<h3 class="feature-title">Pin important items</h3>
+					<p class="feature-description">Save time on things you use every day. Email templates, code snippets, signatures - pin them and keep them at the top.</p>
+				</div>
+
+				<div class="feature-card">
+					<div class="feature-icon">
+						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<polyline points="16 18 22 12 16 6"/>
+							<polyline points="8 6 2 12 8 18"/>
+						</svg>
+					</div>
+					<h3 class="feature-title">Syntax highlighting</h3>
+					<p class="feature-description">Work with code confidently. Highlights syntax for common languages so you can quickly recognize snippets before pasting.</p>
+				</div>
+
+				<div class="feature-card">
+					<div class="feature-icon">
+						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+							<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+						</svg>
+					</div>
+					<h3 class="feature-title">Rich URL previews</h3>
+					<p class="feature-description">See where a link goes at a glance. URL entries show titles and favicons so you can instantly distinguish your links.</p>
+				</div>
+
+				<div class="feature-card">
+					<div class="feature-icon">
+						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M15 3h6v6"/>
+							<path d="M10 14 21 3"/>
+							<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+						</svg>
+					</div>
+					<h3 class="feature-title">Quick Look previews</h3>
+					<p class="feature-description">Peek before you paste. Press Space to preview longer text, code, or images before inserting.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="keyboard-section" id="shortcuts">
+			<div class="keyboard-content">
+				<div>
+					<div class="section-label">Keyboard-first</div>
+					<h2 class="section-title">Built for <span class="serif">speed</span></h2>
+					<p class="hero-description" style="margin-bottom: 0;">
+						Full keyboard navigation means you never need to touch the trackpad. Navigate history, switch filters, search, and paste - all from the keyboard.
+					</p>
+				</div>
+				<div class="shortcut-list">
+					<div class="shortcut-item">
+						<div class="shortcut-keys">
+							<div class="key">⌘</div>
+							<div class="key">⇧</div>
+							<div class="key">V</div>
+						</div>
+						<span class="shortcut-label">Open clipboard history</span>
+					</div>
+					<div class="shortcut-item">
+						<div class="shortcut-keys">
+							<div class="key">⌘</div>
+							<div class="key">1-9</div>
+						</div>
+						<span class="shortcut-label">Paste recent items</span>
+					</div>
+					<div class="shortcut-item">
+						<div class="shortcut-keys">
+							<div class="key">↑</div>
+							<div class="key">↓</div>
+						</div>
+						<span class="shortcut-label">Navigate history</span>
+					</div>
+					<div class="shortcut-item">
+						<div class="shortcut-keys">
+							<div class="key">Space</div>
+						</div>
+						<span class="shortcut-label">Quick Look preview</span>
+					</div>
+					<div class="shortcut-item">
+						<div class="shortcut-keys">
+							<div class="key">⌘</div>
+							<div class="key">P</div>
+						</div>
+						<span class="shortcut-label">Pin selected item</span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="transforms">
+			<div class="transforms-content">
+				<div class="transform-demo">
+					<div class="transform-header">
+						<div class="transform-dot red"></div>
+						<div class="transform-dot yellow"></div>
+						<div class="transform-dot green"></div>
+					</div>
+					<div class="transform-body">
+						<div class="transform-before">
+							<div class="transform-label">Before</div>
+							<div class="transform-text">HELLO WORLD, this IS Some MESSY text.</div>
+						</div>
+						<div class="transform-actions">
+							<button class="transform-btn">UPPERCASE</button>
+							<button class="transform-btn">lowercase</button>
+							<button class="transform-btn active">Sentence case</button>
+							<button class="transform-btn">Title Case</button>
+							<button class="transform-btn">Strip Format</button>
+						</div>
+						<div class="transform-after">
+							<div class="transform-label">After</div>
+							<div class="transform-text">Hello world, this is some messy text.</div>
+						</div>
+					</div>
+				</div>
+				<div>
+					<div class="section-label">Text transforms</div>
+					<h2 class="section-title">Clean up <span class="serif">messy</span> text</h2>
+					<p class="hero-description">
+						Convert case, strip formatting, or apply other text transforms with a click. Whatever you paste is ready to use immediately.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="cta" id="download">
+			<div class="cta-content">
+				<h2>Ready to <span class="serif">remember</span><br>everything?</h2>
+				<p>Download PasteThis free and never lose a copy again.</p>
+				<div class="download-buttons">
+					<a href="#" class="download-btn">
+						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+						<div class="download-info">
+							<div class="download-label">Download for</div>
+							<div class="download-platform">macOS</div>
+						</div>
+					</a>
+					<a href="#" class="download-btn">
+						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+						<div class="download-info">
+							<div class="download-label">Download for</div>
+							<div class="download-platform">iOS</div>
+						</div>
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<footer>
+			<div class="logo">
+				<div class="logo-icon">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+						<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+					</svg>
+				</div>
+				PasteThis
+			</div>
+			<div class="footer-links">
+				<a href="/privacy">Privacy</a>
+				<a href="/terms">Terms</a>
+				<a href="/support">Support</a>
+			</div>
+			<div class="footer-copy">© {year} PasteThis. All rights reserved.</div>
+		</footer>
 	</body>
 </html>
